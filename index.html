@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0D0820">
+<title>Bappa Speaks</title>
+<link rel="manifest" href="data:application/json,{%22name%22:%22Bappa%20Speaks%22,%22short_name%22:%22Bappa%22,%22start_url%22:%22.%22,%22display%22:%22standalone%22,%22background_color%22:%22%23080516%22,%22theme_color%22:%22%230D0820%22,%22icons%22:[{%22src%22:%22data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27><rect width=%27100%27 height=%27100%27 fill=%27%230D0820%27/><text x=%2750%27 y=%2772%27 font-size=%2760%27 text-anchor=%27middle%27 fill=%27%23F4A623%27>%E0%A5%90</text></svg>%22,%22sizes%22:%22any%22,%22type%22:%22image/svg+xml%22}]}">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:system-ui,-apple-system,sans-serif;background:#080516;color:#FDF6E3;min-height:100vh;overflow-x:hidden;background-image:radial-gradient(ellipse at 50% 0%,rgba(42,14,90,.9),transparent 60%)}
+.wrap{max-width:440px;margin:0 auto;padding:24px 16px 40px;display:flex;flex-direction:column;align-items:center;min-height:100vh}
+.title{font-family:Georgia,serif;font-size:36px;font-weight:700;background:linear-gradient(135deg,#F4A623,#FDF6E3 50%,#E8610A);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;margin-top:10px}
+.sub{font-size:13px;color:#C9A678;margin-top:4px;letter-spacing:.5px}
+.setup{margin-top:12px;width:100%;background:rgba(77,163,255,.08);border:1px solid rgba(77,163,255,.25);border-radius:12px;padding:10px 14px;font-size:12px;color:#8ab8e8;display:none}
+.setup input{width:100%;background:rgba(0,0,0,.3);border:1px solid rgba(77,163,255,.3);border-radius:8px;color:#fff;padding:8px;font-size:12px;margin-top:6px}
+.mandala{position:relative;width:200px;height:200px;margin:22px 0}
+.ring{position:absolute;inset:0;border-radius:50%;border:1px solid rgba(232,97,10,.25);animation:spin 20s linear infinite}
+.ring:nth-child(2){inset:20px;border-color:rgba(244,166,35,.3);animation-duration:14s;animation-direction:reverse}
+.ring:nth-child(3){inset:40px;border-color:rgba(232,97,10,.35);animation-duration:10s}
+.glow{position:absolute;inset:30px;border-radius:50%;background:radial-gradient(circle,rgba(232,97,10,.35),transparent 70%);animation:pulse 3s ease-in-out infinite}
+.om{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:56px;color:#F4A623;text-shadow:0 0 24px rgba(244,166,35,.8)}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{opacity:.6;transform:scale(1)}50%{opacity:1;transform:scale(1.1)}}
+.mandala.speaking .glow{animation-duration:.8s;background:radial-gradient(circle,rgba(255,200,80,.5),transparent 70%)}
+.mandala.listening .glow{background:radial-gradient(circle,rgba(77,163,255,.4),transparent 70%);animation-duration:1.2s}
+.status{font-size:14px;color:#F4A623;min-height:22px;text-align:center;margin-bottom:8px}
+.answer{background:rgba(232,97,10,.08);border:1px solid rgba(232,97,10,.3);border-radius:18px;padding:18px;margin:12px 0;width:100%;min-height:80px;font-size:16px;line-height:1.7;text-align:center}
+.btns{display:flex;gap:12px;width:100%;margin-top:8px}
+.btn{flex:1;border:none;border-radius:16px;padding:18px;font-size:18px;font-weight:700;cursor:pointer;transition:.15s;font-family:inherit}
+.btn:active{transform:scale(.96)}
+.mic{background:linear-gradient(135deg,#E8610A,#c0392b);color:#fff}
+.mic.live{background:linear-gradient(135deg,#4da3ff,#2d6fc0);animation:micpulse 1s infinite}
+@keyframes micpulse{0%,100%{box-shadow:0 0 0 0 rgba(77,163,255,.5)}50%{box-shadow:0 0 0 12px rgba(77,163,255,0)}}
+.inbox{display:flex;gap:8px;width:100%;margin-top:12px}
+.inbox input{flex:1;background:rgba(0,0,0,.35);border:1px solid rgba(232,97,10,.3);border-radius:14px;color:#fff;padding:14px;font-size:15px;font-family:inherit}
+.send{background:rgba(244,166,35,.15);color:#F4A623;border:none;border-radius:14px;padding:0 20px;font-size:18px;cursor:pointer}
+.foot{margin-top:auto;padding-top:20px;font-size:11px;color:#5a4a7a;text-align:center}
+.gear{position:absolute;top:20px;right:20px;font-size:20px;opacity:.5;cursor:pointer;background:none;border:none;color:#F4A623}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <button class="gear" onclick="toggleSetup()">⚙️</button>
+  <div class="title">Bappa Speaks</div>
+  <div class="sub">बप्पांची दिव्य वाणी</div>
+
+  <div class="setup" id="setup">
+    <b>⚙️ Setup (एकदाच):</b>
+    <input id="apikey" placeholder="Gemini API Key इथे paste करा" oninput="saveKey()">
+    <input id="esp32ip" placeholder="ESP32 IP (optional, ghanti साठी) उदा 10.242.16.137" oninput="saveIP()">
+    <div style="margin-top:6px;font-size:11px;opacity:.7">Key browser मध्ये save होते, सुरक्षित.</div>
+  </div>
+
+  <div class="mandala" id="mandala">
+    <div class="ring"></div><div class="ring"></div><div class="ring"></div>
+    <div class="glow"></div><div class="om">ॐ</div>
+  </div>
+
+  <div class="status" id="status">बप्पांना विचारा 🙏</div>
+  <div class="answer" id="answer">ॐ गं गणपतये नमः</div>
+
+  <div class="btns">
+    <button class="mic" id="micBtn" onclick="mic()">🎤 बोला</button>
+  </div>
+  <div class="inbox">
+    <input id="q" placeholder="इथे टाइप करा..." onkeydown="if(event.key==='Enter')ask()">
+    <button class="send" onclick="ask()">➤</button>
+  </div>
+
+  <div class="foot">🕉️ ॐ गं गणपतये नमो नमः 🕉️<br>Bappa Speaks · HTTPS Edition</div>
+</div>
+
+<script>
+// ==== Settings (localStorage) ====
+let API_KEY = localStorage.getItem('bappa_key') || '';
+let ESP32_IP = localStorage.getItem('bappa_ip') || '';
+let history = [];
+
+if(!API_KEY){ document.getElementById('setup').style.display='block'; }
+document.getElementById('apikey').value = API_KEY;
+document.getElementById('esp32ip').value = ESP32_IP;
+
+function toggleSetup(){var s=document.getElementById('setup');s.style.display=s.style.display==='block'?'none':'block';}
+function saveKey(){API_KEY=document.getElementById('apikey').value.trim();localStorage.setItem('bappa_key',API_KEY);}
+function saveIP(){ESP32_IP=document.getElementById('esp32ip').value.trim();localStorage.setItem('bappa_ip',ESP32_IP);}
+
+function setStatus(s){document.getElementById('status').innerText=s;}
+function setMandala(c){document.getElementById('mandala').className='mandala'+(c?' '+c:'');}
+
+// ==== Mic (HTTPS = works!) ====
+function mic(){
+  try{
+    var r=new(window.webkitSpeechRecognition||window.SpeechRecognition)();
+    r.lang='mr-IN';
+    document.getElementById('micBtn').classList.add('live');
+    setMandala('listening');setStatus('ऐकत आहे... बोला 🎤');
+    r.onresult=function(e){send(e.results[0][0].transcript);};
+    r.onerror=function(e){setStatus('माइक: '+e.error);reset();};
+    r.onend=function(){reset();};
+    r.start();
+  }catch(e){alert('Voice support नाही');}
+}
+function reset(){document.getElementById('micBtn').classList.remove('live');setMandala('');}
+
+// ==== Ask ====
+function ask(){var q=document.getElementById('q').value.trim();if(!q)return;document.getElementById('q').value='';send(q);}
+
+function send(q){
+  if(!API_KEY){setStatus('⚙️ आधी API key टाका');document.getElementById('setup').style.display='block';return;}
+  setStatus('बप्पा विचार करत आहेत...');
+  document.getElementById('answer').innerText='🙏 '+q;
+
+  // Ghanti signal to ESP32 (optional)
+  if(ESP32_IP){ fetch('http://'+ESP32_IP+'/bell').catch(e=>{}); }
+
+  history.push({role:'user',parts:[{text:q}]});
+
+  var sys="You are Lord Ganesha (Bappa). Answer ONLY Hindu dharma, Ganesha, puja, spiritual questions in 2-3 short Marathi sentences. Address as vatsa. Remember previous conversation. If non-spiritual, politely redirect in Marathi.";
+  var body={system_instruction:{parts:[{text:sys}]},contents:history};
+
+  fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key='+API_KEY,{
+    method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)
+  }).then(r=>r.json()).then(d=>{
+    var a="क्षमा करा वत्सा, पुन्हा प्रयत्न करा.";
+    try{a=d.candidates[0].content.parts[0].text.trim();}catch(e){}
+    history.push({role:'model',parts:[{text:a}]});
+    if(history.length>10)history=history.slice(-10);
+    document.getElementById('answer').innerText=a;
+    speak(a);setStatus('बप्पांना विचारा 🙏');
+  }).catch(e=>{setStatus('त्रुटी, पुन्हा प्रयत्न करा');});
+}
+
+// ==== Speak (divine voice) ====
+function speak(t){
+  var u=new SpeechSynthesisUtterance(t);
+  u.lang='mr-IN';u.pitch=0.6;u.rate=0.85;
+  setMandala('speaking');
+  u.onend=function(){setMandala('');};
+  speechSynthesis.speak(u);
+}
+
+// PWA
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register(URL.createObjectURL(new Blob(["self.addEventListener('fetch',e=>{});"],{type:'application/javascript'}))).catch(e=>{});
+}
+</script>
+</body>
+</html>
